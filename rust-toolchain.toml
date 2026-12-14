@@ -1,5 +1,6 @@
 # Pins the Rust toolchain used locally and in CI. Kept in sync with the
-# Docker base image (rust:1.100) used by the Dockerfiles — update both together.
+# Docker base image (rust:1.100) used by the Dockerfiles — update both
+# together; the lint job in .github/workflows/rust.yml enforces this.
 [toolchain]
 channel = "1.100"
 components = ["rustfmt", "clippy"]
