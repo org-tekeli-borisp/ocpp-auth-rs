@@ -175,7 +175,9 @@ CI (`.github/workflows/rust.yml`) runs build + tests, fmt/clippy, the E2E
 suite, and `cargo audit`. The toolchain is pinned via `rust-toolchain.toml`
 (1.100, matching the `rust:1.100` Docker builder), and Dependabot
 (`.github/dependabot.yml`) keeps Cargo dependencies, GitHub Actions, and the
-Dockerfiles up to date.
+Dockerfiles up to date. Dependabot has no ecosystem for `rust-toolchain.toml`,
+so the `lint` job also fails if the pinned channel and the `rust:` base images
+stop matching — bump both together when that check fires.
 
 **E2E:** `bash e2e/run_e2e.sh` builds the image and brings up the full
 docker-compose stack (Kafka, Traefik, a mock backend, this service), produces a

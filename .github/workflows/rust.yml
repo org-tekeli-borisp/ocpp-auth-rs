@@ -24,6 +24,46 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Check the toolchain pin matches the Docker base images
+        # Dependabot bumps the `rust:` image tags via the docker ecosystem, but
+        # no ecosystem covers rust-toolchain.toml, so the two drift apart
+        # silently: the image moved to 1.99 while the pin stayed on 1.98.
+        # Keeps them together; see the comment in rust-toolchain.toml.
+        run: |
+          set -euo pipefail
+          DOCKERFILES="Dockerfile e2e/mock-backend/Dockerfile"
+
+          pinned=$(sed -nE 's/^channel[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' rust-toolchain.toml | head -n1)
+          if [ -z "$pinned" ]; then
+            echo "::error::could not read a channel from rust-toolchain.toml"
+            exit 1
+          fi
+
+          status=0
+          for dockerfile in $DOCKERFILES; do
+            if [ ! -f "$dockerfile" ]; then
+              echo "::error::${dockerfile} does not exist — update DOCKERFILES in this step"
+              status=1
+              continue
+            fi
+            base=$(sed -nE 's/^[[:space:]]*FROM[[:space:]]+rust:([^[:space:]]+).*/\1/p' "$dockerfile" | head -n1)
+            if [ -z "$base" ]; then
+              echo "::error::could not find a \`FROM rust:<version>\` line in ${dockerfile}"
+              status=1
+              continue
+            fi
+            # rust:1.100.1 satisfies a channel of 1.100; anything else does not.
+            case "$base" in
+              "$pinned" | "$pinned".*)
+                echo "ok: ${dockerfile} builds on rust:${base}, toolchain channel is ${pinned}"
+                ;;
+              *)
+                echo "::error::${dockerfile} builds on rust:${base} but rust-toolchain.toml pins channel ${pinned} — update both together"
+                status=1
+                ;;
+            esac
+          done
+          exit "$status"
       - uses: Swatinem/rust-cache@v2
       - name: Check formatting
         run: cargo fmt --all --check
