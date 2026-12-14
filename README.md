@@ -173,7 +173,7 @@ cargo clippy --all-targets -- -D warnings
 
 CI (`.github/workflows/rust.yml`) runs build + tests, fmt/clippy, the E2E
 suite, and `cargo audit`. The toolchain is pinned via `rust-toolchain.toml`
-(1.98, matching the `rust:1.98` Docker builder), and Dependabot
+(1.100, matching the `rust:1.100` Docker builder), and Dependabot
 (`.github/dependabot.yml`) keeps Cargo dependencies, GitHub Actions, and the
 Dockerfiles up to date.
 
@@ -199,7 +199,7 @@ not a target.
 
 ## Deployment
 
-The `Dockerfile` is multi-stage (`rust:1.98` builder → `debian:trixie-slim`)
+The `Dockerfile` is multi-stage (`rust:1.100` builder → `debian:trixie-slim`)
 and exposes 8080 (auth) and 8081 (admin). The image contains only the
 `ocpp-auth-rs` service binary and runs as the non-root `ocpp` user. Minimum
 runtime environment:
